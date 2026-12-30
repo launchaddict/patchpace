@@ -274,6 +274,7 @@ function atOrAbove(cves, severity) {
   const threshold = SEVERITY_ORDER[severity];
   return cves.filter((c) => (SEVERITY_ORDER[c.severity] ?? 3) <= threshold);
 }
+var DEFAULT_API_URL = "https://cvescan-api.launchaddict.workers.dev";
 var MAX_PACKAGES = 1e4;
 var MAX_PACKAGES_ANONYMOUS = 1e3;
 var ScanError = class extends Error {
@@ -296,6 +297,7 @@ async function post(url, headers, body) {
         const parsed = JSON.parse(text);
         if (typeof parsed.error === "string") detail = parsed.error;
       } catch {
+        if (/^\s*</.test(text)) detail = "an HTML page instead of JSON (a proxy or firewall answered)";
       }
       failure = new ScanError(response.status, `Patch Pace API returned ${response.status}: ${detail}`);
     } catch (err) {
@@ -307,7 +309,7 @@ async function post(url, headers, body) {
   }
 }
 async function submitScan(stack, opts) {
-  const url = `${(opts.apiUrl ?? "https://api.patchpace.com").replace(/\/+$/, "")}/v1/scan`;
+  const url = `${(opts.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "")}/v1/scan`;
   const packages = scannablePackages(stack);
   const headers = { "Content-Type": "application/json", "User-Agent": "patchpace-scanner" };
   if (opts.apiKey) {
@@ -703,7 +705,6 @@ function extractVersion(versionSpec) {
 }
 
 // ../packages/agent/src/index.ts
-var DEFAULT_API = "https://api.patchpace.com";
 var DEFAULT_INTERVAL_MIN = 360;
 var MANIFESTS = [
   "package.json",
@@ -788,7 +789,7 @@ function resolveConfig(args) {
   }
   return {
     apiKey: args.get("api-key") || process.env.PATCHPACE_API_KEY,
-    apiUrl: args.get("api-url") || process.env.PATCHPACE_API_URL || fileCfg.apiUrl || DEFAULT_API,
+    apiUrl: args.get("api-url") || process.env.PATCHPACE_API_URL || fileCfg.apiUrl || DEFAULT_API_URL,
     repo: args.get("repo") || process.env.PATCHPACE_REPO || fileCfg.repo || detectRepo(root),
     branch: args.get("branch") || process.env.PATCHPACE_BRANCH || fileCfg.branch || process.env.CI_COMMIT_REF_NAME || process.env.CIRCLE_BRANCH || process.env.BUILDKITE_BRANCH || detectBranch(root),
     commitSha: detectCommit(root),
@@ -1039,7 +1040,7 @@ Verify options:
 Options:
   --root <path>        Project directory (default: cwd)
   --api-key <key>      API key (or PATCHPACE_API_KEY env var)
-  --api-url <url>      Engine URL (default: ${DEFAULT_API})
+  --api-url <url>      Engine URL (default: ${DEFAULT_API_URL})
   --repo <name>        Audit-trail identifier (default: git remote or dirname)
   --branch <name>      Branch (default: from .git/HEAD)
   --fail-on <sev>      scan: exit 1 at/above severity (critical|high|medium|low)

@@ -211,6 +211,7 @@ var SEVERITY_ORDER = {
   medium: 2,
   low: 3
 };
+var DEFAULT_API_URL = "https://cvescan-api.launchaddict.workers.dev";
 var MAX_PACKAGES = 1e4;
 var MAX_PACKAGES_ANONYMOUS = 1e3;
 var ScanError = class extends Error {
@@ -233,6 +234,7 @@ async function post(url, headers, body) {
         const parsed = JSON.parse(text);
         if (typeof parsed.error === "string") detail = parsed.error;
       } catch {
+        if (/^\s*</.test(text)) detail = "an HTML page instead of JSON (a proxy or firewall answered)";
       }
       failure = new ScanError(response.status, `Patch Pace API returned ${response.status}: ${detail}`);
     } catch (err) {
@@ -244,7 +246,7 @@ async function post(url, headers, body) {
   }
 }
 async function submitScan(stack, opts) {
-  const url = `${(opts.apiUrl ?? "https://api.patchpace.com").replace(/\/+$/, "")}/v1/scan`;
+  const url = `${(opts.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "")}/v1/scan`;
   const packages = scannablePackages(stack);
   const headers = { "Content-Type": "application/json", "User-Agent": "patchpace-scanner" };
   if (opts.apiKey) {
