@@ -1,0 +1,41 @@
+# Runs the action and the command against the live API, without an API key.
+name: Test
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 20 * * 1'
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Scan this repo's test lockfiles
+        id: scan
+        uses: ./
+        with:
+          fail-on-critical: 'false'
+      - name: The old Django version must be reported
+        env:
+          FOUND: ${{ steps.scan.outputs.cve-count }}
+          MALWARE: ${{ steps.scan.outputs.malware-count }}
+        run: |
+          echo "found $FOUND, malware $MALWARE"
+          test "$FOUND" -gt 0
+          test "$MALWARE" -eq 0
+  command:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: A clean project passes
+        run: npx --yes "github:$GITHUB_REPOSITORY#$GITHUB_SHA" scan --root test/clean --fail-on low
+      - name: A vulnerable project fails
+        run: |
+          if npx --yes "github:$GITHUB_REPOSITORY#$GITHUB_SHA" scan --root test/vulnerable --fail-on high; then
+            echo "::error::expected a failure"; exit 1
+          fi
