@@ -14,7 +14,7 @@ else.
 1. Create an API key at [patchpace.com/dashboard](https://patchpace.com/dashboard).
    It's free.
 2. Save it in your repo under Settings → Secrets and variables → Actions as
-   `CVESCAN_API_KEY`.
+   `PATCHPACE_API_KEY`.
 3. Add `.github/workflows/patchpace.yml`:
 
 ```yaml
@@ -28,9 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: cvespy/cvescan@v1
+      - uses: launchaddict/patchpace@v1
         with:
-          api-key: ${{ secrets.CVESCAN_API_KEY }}
+          api-key: ${{ secrets.PATCHPACE_API_KEY }}
 ```
 
 What happens on each run:
@@ -64,8 +64,8 @@ Outputs: `cve-count`, `critical-count`, `high-count`, `malware-count`, and
 Needs Node 20 or newer, and git.
 
 ```bash
-export CVESCAN_API_KEY=cv_...     # optional: without it, results print but aren't recorded
-npx github:cvespy/cvescan scan --fail-on critical
+export PATCHPACE_API_KEY=cv_...     # optional: without it, results print but aren't recorded
+npx github:launchaddict/patchpace scan --fail-on critical
 ```
 
 GitLab CI:
@@ -73,18 +73,18 @@ GitLab CI:
 ```yaml
 patchpace:
   image: node:24
-  script: npx --yes github:cvespy/cvescan scan --fail-on critical
+  script: npx --yes github:launchaddict/patchpace scan --fail-on critical
 ```
 
 To keep scanning on a server, on a schedule and whenever a dependency changes:
 
 ```bash
-npx github:cvespy/cvescan watch --interval 60
-npx github:cvespy/cvescan watch --runtime     # what is installed, not what lockfiles say
+npx github:launchaddict/patchpace watch --interval 60
+npx github:launchaddict/patchpace watch --runtime     # what is installed, not what lockfiles say
 ```
 
-`npx github:cvespy/cvescan help` lists every option. To check an Evidence Pack:
-`npx github:cvespy/cvescan verify pack.json`.
+`npx github:launchaddict/patchpace help` lists every option. To check an Evidence Pack:
+`npx github:launchaddict/patchpace verify pack.json`.
 
 ## What it reads
 

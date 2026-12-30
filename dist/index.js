@@ -708,7 +708,7 @@ async function run() {
   endGroup();
   if (result.warning) warning(result.warning.message, "Patch Pace: scan not recorded");
   else if (!apiKey && record) {
-    warning(`Checked, but not recorded: no API key was passed. Create one at ${SITE}/dashboard, save it as the CVESCAN_API_KEY secret and pass it as api-key to build your fix-time record.`, "Patch Pace: scan not recorded");
+    warning(`Checked, but not recorded: no API key was passed. Create one at ${SITE}/dashboard, save it as the PATCHPACE_API_KEY secret and pass it as api-key to build your fix-time record.`, "Patch Pace: scan not recorded");
   } else if (apiKey && !record) {
     info(`Not added to your record: only scans of the default branch${defaultBranch ? ` (${defaultBranch})` : ""} are.`);
   } else if (apiKey) info(`Recorded: ${SITE}/dashboard`);

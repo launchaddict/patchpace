@@ -721,7 +721,7 @@ var MANIFESTS = [
   "uv.lock"
 ];
 function readConfigFile(root) {
-  const file = path3.join(root, "cvescan.json");
+  const file = path3.join(root, "patchpace.json");
   if (!fs3.existsSync(file)) return {};
   try {
     const raw = JSON.parse(fs3.readFileSync(file, "utf8"));
@@ -781,21 +781,21 @@ function isSeverity(v) {
 function resolveConfig(args) {
   const root = args.get("root") || process.cwd();
   const fileCfg = readConfigFile(root);
-  const failOnRaw = args.get("fail-on") ?? process.env.CVESCAN_FAIL_ON ?? fileCfg.failOn;
+  const failOnRaw = args.get("fail-on") ?? process.env.PATCHPACE_FAIL_ON ?? fileCfg.failOn;
   if (failOnRaw !== void 0 && !isSeverity(failOnRaw)) {
     console.error(`--fail-on must be critical, high, medium or low (got: ${failOnRaw})`);
     process.exit(2);
   }
   return {
-    apiKey: args.get("api-key") || process.env.CVESCAN_API_KEY,
-    apiUrl: args.get("api-url") || process.env.CVESCAN_API_URL || fileCfg.apiUrl || DEFAULT_API,
-    repo: args.get("repo") || process.env.CVESCAN_REPO || fileCfg.repo || detectRepo(root),
-    branch: args.get("branch") || process.env.CVESCAN_BRANCH || fileCfg.branch || process.env.CI_COMMIT_REF_NAME || process.env.CIRCLE_BRANCH || process.env.BUILDKITE_BRANCH || detectBranch(root),
+    apiKey: args.get("api-key") || process.env.PATCHPACE_API_KEY,
+    apiUrl: args.get("api-url") || process.env.PATCHPACE_API_URL || fileCfg.apiUrl || DEFAULT_API,
+    repo: args.get("repo") || process.env.PATCHPACE_REPO || fileCfg.repo || detectRepo(root),
+    branch: args.get("branch") || process.env.PATCHPACE_BRANCH || fileCfg.branch || process.env.CI_COMMIT_REF_NAME || process.env.CIRCLE_BRANCH || process.env.BUILDKITE_BRANCH || detectBranch(root),
     commitSha: detectCommit(root),
     record: !(args.has("no-record") || isUnmergedChange()),
     root,
     failOn: failOnRaw,
-    failOnMalware: !(args.has("allow-malware") || process.env.CVESCAN_ALLOW_MALWARE === "1"),
+    failOnMalware: !(args.has("allow-malware") || process.env.PATCHPACE_ALLOW_MALWARE === "1"),
     includeDev: args.has("include-dev") || fileCfg.includeDev === true,
     intervalMinutes: Number(args.get("interval") ?? fileCfg.intervalMinutes ?? DEFAULT_INTERVAL_MIN),
     runtime: args.has("runtime") || fileCfg.runtime === true
@@ -824,7 +824,7 @@ async function runScan(cfg) {
   });
   const stamp = (/* @__PURE__ */ new Date()).toISOString();
   if (scan.warning) console.warn(`[${stamp}] ⚠️  ${scan.warning.message}`);
-  else if (!cfg.apiKey) console.warn(`[${stamp}] Checked, not recorded: no API key. Create one at https://patchpace.com/dashboard and set CVESCAN_API_KEY to build your fix-time record.`);
+  else if (!cfg.apiKey) console.warn(`[${stamp}] Checked, not recorded: no API key. Create one at https://patchpace.com/dashboard and set PATCHPACE_API_KEY to build your fix-time record.`);
   else if (!cfg.record) console.log(`[${stamp}] Checked, not recorded: this isn't the default branch (or --no-record was set).`);
   if (scan.cves.length === 0) {
     console.log(`[${stamp}] ✅ ${cfg.repo}: ${scan.components_scanned} components, no known CVEs (scan ${scan.scan_id})`);
@@ -857,12 +857,12 @@ async function cmdScan(cfg) {
 }
 async function cmdWatch(cfg) {
   if (!cfg.apiKey) {
-    console.error("watch needs an API key: pass --api-key or set CVESCAN_API_KEY.");
+    console.error("watch needs an API key: pass --api-key or set PATCHPACE_API_KEY.");
     console.error("Create one at https://patchpace.com/dashboard");
     process.exit(2);
   }
   const intervalMs = Math.max(1, cfg.intervalMinutes) * 6e4;
-  console.log(`👁  cvescan agent watching ${path3.resolve(cfg.root)}${cfg.runtime ? " (runtime mode: scanning what is installed)" : ""}`);
+  console.log(`👁  patchpace agent watching ${path3.resolve(cfg.root)}${cfg.runtime ? " (runtime mode: scanning what is installed)" : ""}`);
   console.log(`   repo: ${cfg.repo} · every ${cfg.intervalMinutes}m · rescan on ${cfg.runtime ? "install/manifest" : "manifest"} change`);
   let scanning = false;
   const scanSafely = async (reason) => {
@@ -916,7 +916,7 @@ async function cmdWatch(cfg) {
   process.on("SIGTERM", stop);
 }
 function cmdInit(cfg) {
-  const file = path3.join(cfg.root, "cvescan.json");
+  const file = path3.join(cfg.root, "patchpace.json");
   if (fs3.existsSync(file)) {
     console.error(`${file} already exists — edit it directly.`);
     process.exit(2);
@@ -932,18 +932,18 @@ function cmdInit(cfg) {
   console.log(`
 Next steps:
   1. Put your API key in the environment (never in the file):
-       export CVESCAN_API_KEY=cv_...          # from patchpace.com/dashboard
-  2. Scan once:                cvescan scan
-  3. Or keep it running:       cvescan watch
-  4. In CI, add a step:        npx github:cvespy/cvescan scan
+       export PATCHPACE_API_KEY=cv_...          # from patchpace.com/dashboard
+  2. Scan once:                patchpace scan
+  3. Or keep it running:       patchpace watch
+  4. In CI, add a step:        npx github:launchaddict/patchpace scan
 `);
 }
 async function resolvePublicKey(pack, keyFlag) {
-  const fromFlag = keyFlag || process.env.CVESCAN_PUBLIC_KEY;
+  const fromFlag = keyFlag || process.env.PATCHPACE_PUBLIC_KEY;
   if (fromFlag) return fromFlag.trim();
   const url = pack.signature?.public_key_url;
   if (!url) {
-    throw new Error("no public key available — pass --key <hex> or set CVESCAN_PUBLIC_KEY");
+    throw new Error("no public key available — pass --key <hex> or set PATCHPACE_PUBLIC_KEY");
   }
   const res = await fetch(url, { headers: { accept: "application/json" } });
   if (!res.ok) {
@@ -1024,21 +1024,21 @@ async function cmdVerify(packPath, keyFlag) {
 }
 function showHelp() {
   console.log(`
-cvescan — the Patch Pace agent. Install once; every scan lands in your audit trail.
+patchpace — the Patch Pace agent. Install once; every scan lands in your audit trail.
 
 Usage:
-  cvescan scan   [options]   Scan and report once (exit 1 with --fail-on)
-  cvescan watch  [options]   Scan on an interval + when a manifest changes
-  cvescan init   [options]   Write cvescan.json for the project
-  cvescan verify <pack>      Verify an evidence pack: digest + Ed25519 signature
+  patchpace scan   [options]   Scan and report once (exit 1 with --fail-on)
+  patchpace watch  [options]   Scan on an interval + when a manifest changes
+  patchpace init   [options]   Write patchpace.json for the project
+  patchpace verify <pack>      Verify an evidence pack: digest + Ed25519 signature
 
 Verify options:
-  --key <hex>            Ed25519 public key (or CVESCAN_PUBLIC_KEY env).
+  --key <hex>            Ed25519 public key (or PATCHPACE_PUBLIC_KEY env).
                          Omitted: fetched from the pack's public_key_url.
 
 Options:
   --root <path>        Project directory (default: cwd)
-  --api-key <key>      API key (or CVESCAN_API_KEY env var)
+  --api-key <key>      API key (or PATCHPACE_API_KEY env var)
   --api-url <url>      Engine URL (default: ${DEFAULT_API})
   --repo <name>        Audit-trail identifier (default: git remote or dirname)
   --branch <name>      Branch (default: from .git/HEAD)
@@ -1054,16 +1054,16 @@ Options:
   --interval <min>     watch: minutes between scans (default: ${DEFAULT_INTERVAL_MIN})
   --help               This help
 
-Environment: CVESCAN_API_KEY, CVESCAN_API_URL, CVESCAN_REPO, CVESCAN_BRANCH, CVESCAN_FAIL_ON
-Config file: cvescan.json in --root (created by \`cvescan init\`)
+Environment: PATCHPACE_API_KEY, PATCHPACE_API_URL, PATCHPACE_REPO, PATCHPACE_BRANCH, PATCHPACE_FAIL_ON
+Config file: patchpace.json in --root (created by \`patchpace init\`)
 
 Examples:
-  npx github:cvespy/cvescan scan --fail-on critical   # any CI
-  cvescan watch --interval 60                      # build box / server
-  cvescan watch --runtime                          # what's DEPLOYED, not what's declared
-  cvescan verify evidence.json                     # prove a pack is intact + authentic
-  docker run -e CVESCAN_API_KEY -v $PWD:/app -w /app node:24 \\
-    npx --yes github:cvespy/cvescan watch --runtime
+  npx github:launchaddict/patchpace scan --fail-on critical   # any CI
+  patchpace watch --interval 60                      # build box / server
+  patchpace watch --runtime                          # what's DEPLOYED, not what's declared
+  patchpace verify evidence.json                     # prove a pack is intact + authentic
+  docker run -e PATCHPACE_API_KEY -v $PWD:/app -w /app node:24 \\
+    npx --yes github:launchaddict/patchpace watch --runtime
 `);
 }
 function parseArgs(argv) {
@@ -1106,7 +1106,7 @@ async function main() {
       case "verify": {
         const packPath = positionals[0];
         if (!packPath) {
-          console.error("Usage: cvescan verify <pack.json> [--key <public key hex>]");
+          console.error("Usage: patchpace verify <pack.json> [--key <public key hex>]");
           process.exit(2);
         }
         await cmdVerify(packPath, args.get("key"));

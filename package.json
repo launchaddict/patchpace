@@ -1,12 +1,12 @@
 {
-  "name": "cvescan",
+  "name": "patchpace",
   "version": "1.1.0",
   "description": "Patch Pace scanner: check lockfiles for malware and known vulnerabilities, and record how fast they get fixed",
   "license": "MIT",
   "homepage": "https://patchpace.com",
-  "repository": "github:cvespy/cvescan",
+  "repository": "github:launchaddict/patchpace",
   "private": true,
-  "bin": { "cvescan": "dist/cli.js" },
+  "bin": { "patchpace": "dist/cli.js" },
   "files": ["dist/cli.js"],
   "engines": { "node": ">=20" }
 }
