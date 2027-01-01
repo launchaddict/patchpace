@@ -207,7 +207,10 @@ function goModListsAllModules(content) {
 }
 
 // ../packages/shared/src/evidence.ts
-var EVIDENCE_PACK_FORMAT = "cvescan-evidence-pack/v1";
+var EVIDENCE_PACK_FORMAT = "patchpace-evidence-pack/v1";
+function isEvidencePackFormat(format) {
+  return typeof format === "string" && /^[a-z]+-evidence-pack\/v1$/.test(format);
+}
 var EVIDENCE_SIGNATURE_ALGORITHM = "Ed25519";
 function evidenceSignaturePayload(input) {
   return [
@@ -274,7 +277,7 @@ function atOrAbove(cves, severity) {
   const threshold = SEVERITY_ORDER[severity];
   return cves.filter((c) => (SEVERITY_ORDER[c.severity] ?? 3) <= threshold);
 }
-var DEFAULT_API_URL = "https://cvescan-api.launchaddict.workers.dev";
+var DEFAULT_API_URL = "https://api.patchpace.com";
 var MAX_PACKAGES = 1e4;
 var MAX_PACKAGES_ANONYMOUS = 1e3;
 var ScanError = class extends Error {
@@ -969,7 +972,7 @@ async function cmdVerify(packPath, keyFlag) {
     console.error(`❌ INVALID — not a JSON file (${err.message})`);
     process.exit(1);
   }
-  if (pack.format !== EVIDENCE_PACK_FORMAT) {
+  if (!isEvidencePackFormat(pack.format)) {
     console.error(`❌ INVALID — expected format "${EVIDENCE_PACK_FORMAT}", got "${pack.format ?? "none"}". This is not a Patch Pace evidence pack.`);
     process.exit(1);
   }

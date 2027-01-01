@@ -211,7 +211,7 @@ var SEVERITY_ORDER = {
   medium: 2,
   low: 3
 };
-var DEFAULT_API_URL = "https://cvescan-api.launchaddict.workers.dev";
+var DEFAULT_API_URL = "https://api.patchpace.com";
 var MAX_PACKAGES = 1e4;
 var MAX_PACKAGES_ANONYMOUS = 1e3;
 var ScanError = class extends Error {

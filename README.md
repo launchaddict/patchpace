@@ -54,7 +54,7 @@ that with the inputs below.
 | `comment-on-pr` | `true` | Post and update one comment per pull request |
 | `include-dev-deps` | `false` | With no lockfile, read dev dependencies from `package.json` too |
 | `github-token` | `${{ github.token }}` | Token for the comment |
-| `api-url` | `https://cvescan-api.launchaddict.workers.dev` | API address |
+| `api-url` | `https://api.patchpace.com` | API address |
 
 Outputs: `cve-count`, `critical-count`, `high-count`, `malware-count`, and
 `report` (the full result as JSON).

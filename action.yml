@@ -12,7 +12,7 @@ inputs:
   api-url:
     description: 'Patch Pace API URL'
     required: false
-    default: 'https://cvescan-api.launchaddict.workers.dev'
+    default: 'https://api.patchpace.com'
   github-token:
     description: 'Token used to comment on pull requests'
     required: false
